@@ -23,6 +23,7 @@ on any computer that doesn't have nidaqmx installed. We try to import it inside 
 catch the error if it's not available. 
 """
 
+import sys
 
 class DAQController:
   def __init__(self, device_channel="Dev1/ao0", min_mv=-300.0, max_mv=300.0):
@@ -47,14 +48,18 @@ class DAQController:
       
       # "import nidaqmx" will only succeed if nidaqmx Python package is installed AND underlying 
       # NI-DAQmx driver is installed. On any other device, this import will fail with an ImportError
-      try: 
-        import nidaqmx 
-        self.nidaqmx= nidaqmx
-        self.isreal_hardware= True 
-        print(f"[DAQ HARDWARE] Connected to NI DAQ Channel: {self.device_channel}")
-      except ImportError:
-        self.nidaqmx= None 
-        print("[DAQ SIMULATION] nidaqmx not found. Running in Mac Simulation Mode.")
+      if sys.platform != "darwin":
+          try:
+              import nidaqmx
+              self.nidaqmx = nidaqmx
+              self.isreal_hardware = True
+              print(f"[DAQ HARDWARE] Connected to NI DAQ Channel: {self.device_channel}")
+          except Exception:
+              self.nidaqmx = None
+              print("[DAQ SIMULATION] nidaqmx not found. Running in Simulation Mode.")
+      else:
+          self.nidaqmx = None
+          print("[DAQ SIMULATION] Running on macOS. Mac Simulation Mode forced.")
         
   def set_voltage(self, voltage_mv:float)->float:
     """
@@ -116,4 +121,4 @@ if __name__=="__main__":
   daq.zero_output() # emergency zero 
   
 
-      
+    
