@@ -28,6 +28,14 @@ class DAQController:
 
         self.isreal_hardware = False
 
+        # The window sets this so every voltage we send gets saved to the
+        # log file. If it's None, nothing is saved.
+        self.event_logger = None
+
+        # Turn this on during a ramp so the terminal doesn't fill up with
+        # one line per step
+        self.quiet = False
+
         # Amplifier setting: mV on the cell for every 1 V from the card.
         # This also works out the limits we can actually reach.
         self.apply_gain(20.0)
@@ -73,6 +81,7 @@ class DAQController:
         # The amplifier multiplies by the gain, so the card sends mV / gain
         voltage_volts = clamped_mv / self.command_gain
 
+        status = "ok"
         if self.isreal_hardware:
             try:
                 # "with" closes the task for us, even if something goes wrong
@@ -86,9 +95,16 @@ class DAQController:
             except Exception as e:
                 # Print the error instead of crashing the whole program
                 print(f"[DAQ HARDWARE ERROR] Write failed: {e}")
+                status = "FAILED"
         else:
-            print(f"[MOCK DAQ] Output set: {clamped_mv:.1f} mV -> "
-                  f"DAQ Volts: {voltage_volts:.3f} V (Gain: {self.command_gain} mV/V)")
+            status = "simulated"
+            if not self.quiet:
+                print(f"[MOCK DAQ] Output set: {clamped_mv:.1f} mV -> "
+                      f"DAQ Volts: {voltage_volts:.3f} V (Gain: {self.command_gain} mV/V)")
+
+        # Save a line in the log file for every voltage we send
+        if self.event_logger is not None:
+            self.event_logger.log_voltage(clamped_mv, voltage_volts, self.command_gain, status)
 
         return clamped_mv
 
