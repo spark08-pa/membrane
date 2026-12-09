@@ -1,0 +1,4 @@
+time,seconds_since_start,event,voltage_mv,card_volts,gain_mv_per_v,status,note
+2026-12-01 14:33:40.609,0.094,note,,,,,Program started at 0 mV
+2026-12-01 14:33:59.142,18.627,set,0.000,0.0000,20,simulated,
+2026-12-01 14:33:59.142,18.627,note,,,,,Program closed: output set to 0 mV

@@ -1,0 +1,3 @@
+time,seconds_since_start,event,voltage_mv,card_volts,gain_mv_per_v,status,note
+2026-12-01 14:34:11.757,0.102,note,,,,,Program started at 0 mV
+2026-12-01 14:34:46.837,35.181,note,,,,,Program closed

@@ -1,0 +1,13 @@
+time,seconds_since_start,event,voltage_mv,card_volts,gain_mv_per_v,status,note
+2026-12-09 00:33:13.604,0.138,note,,,,,Program started at 0 mV
+2026-12-09 00:33:18.088,4.622,set,0.000,0.0000,20,simulated,
+2026-12-09 00:33:18.089,4.623,note,,,,,Gain set to 100 mV/V (output zeroed)
+2026-12-09 00:33:19.063,5.597,set,0.000,0.0000,100,simulated,
+2026-12-09 00:33:19.064,5.598,note,,,,,Gain set to 20 mV/V (output zeroed)
+2026-12-09 00:33:23.813,10.347,set,50.000,2.5000,20,simulated,
+2026-12-09 00:33:37.027,23.561,note,,,,,"Pulse started: -70 to 0 mV, 200 ms wide, 1 time(s)"
+2026-12-09 00:33:37.027,23.561,set,-70.000,-3.5000,20,simulated,
+2026-12-09 00:33:37.128,23.662,set,0.000,0.0000,20,simulated,
+2026-12-09 00:33:37.328,23.862,set,-70.000,-3.5000,20,simulated,
+2026-12-09 00:33:37.430,23.964,note,,,,,Pulse finished at -70 mV
+2026-12-09 00:33:45.333,31.867,note,,,,,Program closed

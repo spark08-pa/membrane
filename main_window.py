@@ -10,13 +10,14 @@ this file never touches the hardware itself.
 import sys
 import time
 from collections import deque
+from pathlib import Path
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QFrame, QVBoxLayout, QHBoxLayout, QSlider,
     QSpinBox, QPushButton, QLabel, QButtonGroup, QMessageBox, QListWidget,
     QCheckBox, QDoubleSpinBox, QGridLayout, QStackedWidget
 )
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QShortcut, QKeySequence
+from PyQt6.QtCore import Qt, QTimer, QUrl, pyqtSignal
+from PyQt6.QtGui import QShortcut, QKeySequence, QIcon, QDesktopServices
 
 from mock_hardware import DAQController
 from event_log import EventLogger
@@ -244,6 +245,9 @@ class MainWindow(QWidget):
         super().__init__()
         self.daq = DAQController()
         self.setWindowTitle("Grosman Lab: Voltage Clamp Controller")
+        icon_file = Path(__file__).parent / "icon.png"
+        if icon_file.exists():
+            self.setWindowIcon(QIcon(str(icon_file)))
         self.resize(1160, 820)
         self.setMinimumSize(940, 700)
         self.dark_mode = True   # start in dark mode
@@ -349,7 +353,7 @@ class MainWindow(QWidget):
         self.ramp_mode_group = QButtonGroup(self)
         self.ramp_mode_row = QHBoxLayout()
         self.ramp_mode_row.setSpacing(8)
-        for number, name in enumerate(("Total Time", "Step Size")):
+        for number, name in enumerate(("Total time", "Step size")):
             button = QPushButton(name)
             button.setObjectName("mini")
             button.setCheckable(True)
@@ -463,7 +467,15 @@ class MainWindow(QWidget):
         step_layout.addLayout(step_row)
 
         log_card, log_layout = make_card()
-        log_layout.addWidget(make_heading("Recent Changes"))
+        log_header = QHBoxLayout()
+        log_header.addWidget(make_heading("Recent Changes"))
+        log_header.addStretch()
+        self.open_logs_button = QPushButton("Open Log Folder")
+        self.open_logs_button.setObjectName("mini")
+        self.open_logs_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.open_logs_button.clicked.connect(self.open_log_folder)
+        log_header.addWidget(self.open_logs_button)
+        log_layout.addLayout(log_header)
         self.log_file_label = make_muted("")
         log_layout.addWidget(self.log_file_label)
         log_layout.addWidget(self.log_list, 1)
@@ -584,9 +596,11 @@ class MainWindow(QWidget):
 
         # Tell the list (and the log file) we've started
         if self.logger.path is not None:
-            self.log_file_label.setText(f"Saving to logs/{self.logger.path.name}")
+            self.log_file_label.setText(f"Saving to {self.logger.path.name}")
+            self.log_file_label.setToolTip(str(self.logger.path))
         else:
             self.log_file_label.setText("Log file could not be created")
+            self.open_logs_button.setEnabled(False)
             self.log_event(f"Could not save log: {self.logger.error}")
         self.note("Program started at 0 mV")
         self.last_logged_mv = 0
@@ -715,6 +729,11 @@ class MainWindow(QWidget):
         self.curve.setData([t - now for t in self.times], list(self.values))
 
     # ---------- the list of recent changes ----------
+
+    def open_log_folder(self):
+        # Opens the folder the CSV files are saved in
+        if self.logger.path is not None:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.logger.path.parent)))
 
     def log_event(self, text):
         # Add one line to the top of the change list
@@ -1068,6 +1087,13 @@ class MainWindow(QWidget):
 
 
 if __name__ == "__main__":
+    # On Windows, this makes the taskbar show our icon instead of Python's
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("GrosmanLab.Membrane")
+        except Exception:
+            pass
     app = QApplication(sys.argv)
     window = MainWindow()
     window.show()
